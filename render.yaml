@@ -1,0 +1,24 @@
+services:
+  - type: worker
+    name: codm-mlbb-txt-analyzer
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        value: "7842341917"
+      - key: DATABASE_URL
+        sync: false
+      - key: FREE_LIMIT
+        value: "5"
+      - key: FREE_MAX_MB
+        value: "10"
+      - key: VIP_MAX_MB
+        value: "50"
+      - key: VIP_LIMIT
+        value: "0"
+      - key: REFERRAL_URL
+        value: "https://t.me/CatAcccountGeneratorBot?start=ref_7842341917"
+      - key: ENVIRONMENT
+        value: "production"

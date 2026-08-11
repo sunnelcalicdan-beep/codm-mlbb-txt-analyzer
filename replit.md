@@ -1,44 +1,51 @@
-# [Project name]
+# CODM / MLBB TXT Account File Analyzer
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Privacy-safe Telegram bot that analyzes uploaded TXT records, detects the game from file content, separates explicit VALID and INVALID statuses, removes duplicates, and returns text and ZIP exports.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `python -m app.main` — run the Telegram polling worker
+- `pytest -q` — run parser, exporter, and security tests
+- `pip install -r requirements.txt` — install Python dependencies
+- Required secret: `BOT_TOKEN`
+- Production database: `DATABASE_URL` pointing to PostgreSQL
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.12, `python-telegram-bot` async polling
+- PostgreSQL with SQLAlchemy async; SQLite is the local fallback
+- Temporary-file processing with no permanent upload storage
+- Render Background Worker via `Dockerfile` and `render.yaml`
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `app/parser.py` — source of truth for splitting, game detection, status detection, deduplication, and analysis
+- `app/main.py` — Telegram handlers, queue integration, admin commands, and lifecycle
+- `app/models.py` — SQLAlchemy schema
+- `app/exporters.py` — valid/invalid/summary/ZIP generation
+- `migrations/001_initial.sql` — PostgreSQL schema
+- `tests/` — parser, exporter, and upload-security coverage
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Statuses are read only from the supplied text; the bot never contacts game or identity providers.
+- Uploaded files are processed in a generated temporary directory and removed after exports are sent.
+- Premium jobs use a priority queue so premium work is scheduled before free work.
+- The database stores only aggregate results and safe metadata, never raw account records.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users send a `.txt` file and receive automatic CODM/MLBB/UNKNOWN or MIXED detection, explicit VALID/INVALID exports, duplicate counts, a summary, daily free limits, premium limits, history, referrals, and ZIP output. Admins have user, plan, ban, maintenance, broadcast, stats, and log controls.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep bot tokens and uploaded account data out of source control and logs.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- A regenerated `BOT_TOKEN` must be supplied through Replit Secrets or the deployment environment.
+- Apply `migrations/001_initial.sql` for a managed PostgreSQL schema when a migration runner is preferred; startup also bootstraps missing tables.
+- `VIP_LIMIT=0` means unlimited premium checks.
 
 ## Pointers
 

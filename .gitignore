@@ -47,3 +47,29 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local configuration and runtime data
+.env
+.env.*
+!.env.example
+data/*
+!data/.gitkeep
+
+# Temporary exports
+valid.txt
+invalid.txt
+summary.txt
+results.zip
+
+# Local tooling
+.venv/
+venv/
+htmlcov/
+.coverage
