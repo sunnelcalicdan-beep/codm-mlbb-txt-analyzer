@@ -1,0 +1,979 @@
+BUILD A COMPLETE PRODUCTION-READY TELEGRAM BOT
+
+PROJECT NAME:
+CODM / MLBB TXT ACCOUNT FILE ANALYZER
+
+OWNER / ADMIN:
+Telegram ID: 7842341917
+
+IMPORTANT SECURITY:
+- NEVER hardcode the Telegram bot token in source code.
+- Read BOT_TOKEN from environment variables.
+- The previously exposed token must be regenerated through BotFather.
+- Never commit .env, credentials, passwords, cookies, session tokens, or API secrets to GitHub.
+
+==================================================
+1. CORE PURPOSE
+==================================================
+
+Create a polished Telegram bot that accepts TXT files containing
+account information.
+
+The bot MUST NOT attempt to log into accounts, test passwords,
+query game servers, bypass authentication, or verify credentials.
+
+The bot only analyzes information already contained in the uploaded
+TXT file.
+
+The bot must automatically detect whether the uploaded records are:
+
+- CODM
+- MLBB
+- UNKNOWN
+
+The user must NOT have to select a game manually.
+
+The bot must read the existing account status contained in the TXT
+and separate records into:
+
+🟢 VALID
+🔴 INVALID
+
+Then generate:
+
+valid.txt
+invalid.txt
+results.zip
+
+==================================================
+2. TELEGRAM UI
+==================================================
+
+Create a premium-looking Telegram interface.
+
+Use inline keyboards.
+
+Main menu:
+
+╭────────────────────────────╮
+│ ✨ ACCOUNT FILE ANALYZER   │
+╰────────────────────────────╯
+
+📄 CHECK FILE
+⭐ PREMIUM
+📊 MY STATS
+🧰 TOOLS
+📋 HISTORY
+❓ HELP
+
+Admin users additionally see:
+
+👑 ADMIN PANEL
+
+Use clean emojis, HTML formatting, progress messages,
+and edited Telegram messages instead of sending excessive
+loading messages.
+
+==================================================
+3. START COMMAND
+==================================================
+
+/start
+
+Display:
+
+✨ ACCOUNT FILE ANALYZER
+
+Welcome, {first_name}
+
+Plan:
+🆓 FREE
+or
+⭐ PREMIUM
+or
+👑 ADMIN
+
+Automatically explain:
+
+📄 Send a .txt file
+🤖 Game detection is automatic
+🟢 VALID accounts are exported
+🔴 INVALID accounts are exported
+
+Buttons:
+
+📄 CHECK FILE
+⭐ PREMIUM
+📊 MY STATS
+🧰 TOOLS
+❓ HELP
+🎁 REFERRAL
+
+==================================================
+4. TXT FILE PROCESSING
+==================================================
+
+Accept only .txt files.
+
+Reject unsupported extensions.
+
+Show:
+
+⏳ INITIALIZING...
+↓
+📥 READING FILE...
+↓
+🔎 DETECTING GAME...
+↓
+🧠 ANALYZING RECORDS...
+↓
+🧹 REMOVING DUPLICATES...
+↓
+📦 GENERATING RESULTS...
+↓
+✅ COMPLETE
+
+The processing must be asynchronous.
+
+Do not block the Telegram event loop.
+
+==================================================
+5. AUTOMATIC GAME DETECTION
+==================================================
+
+Never ask the user to select CODM or MLBB.
+
+Analyze the contents of the TXT.
+
+CODM indicators can include:
+
+codm
+call of duty mobile
+callofduty
+cod mobile
+activision
+garena
+codm uid
+
+MLBB indicators can include:
+
+mlbb
+mobile legends
+mobilelegends
+moonton
+zone id
+server id
+ml id
+
+Use a scoring system rather than a single keyword.
+
+Example:
+
+CODM score = number of CODM indicators
+MLBB score = number of MLBB indicators
+
+Highest score wins.
+
+If neither has enough evidence:
+
+UNKNOWN
+
+Display:
+
+🎮 Game: CODM
+or
+🎮 Game: MLBB
+or
+❔ Game: UNKNOWN
+
+==================================================
+6. VALID / INVALID DETECTION
+==================================================
+
+The bot must NOT test whether the account actually works.
+
+The bot only reads the status already present in the TXT.
+
+Recognize formats such as:
+
+status: valid
+status=valid
+result: valid
+account: valid
+VALID
+
+and:
+
+status: invalid
+status=invalid
+result: invalid
+account: invalid
+INVALID
+
+INVALID must have priority when both words appear in the same
+record in an ambiguous context.
+
+Allow the parser to be easily customized.
+
+Put parser logic in:
+
+app/parser.py
+
+Functions:
+
+detect_game()
+split_records()
+detect_status()
+remove_duplicates()
+analyze_file()
+
+==================================================
+7. RECORD SPLITTING
+==================================================
+
+Support:
+
+blank-line-separated records
+
+Account 1:
+...
+
+Account 2:
+...
+
+Record 1:
+...
+
+Record 2:
+...
+
+UID:
+...
+
+Player ID:
+...
+
+Also support one-record-per-line files.
+
+Do not destroy the original record contents.
+
+Preserve each record exactly when exporting it.
+
+==================================================
+8. RESULT FILES
+==================================================
+
+After processing:
+
+valid.txt
+
+must contain ONLY records classified as VALID.
+
+invalid.txt
+
+must contain ONLY records classified as INVALID.
+
+results.zip
+
+must contain:
+
+valid.txt
+invalid.txt
+summary.txt
+
+summary.txt:
+
+GAME: CODM
+TOTAL: 100
+VALID: 73
+INVALID: 27
+DUPLICATES REMOVED: 5
+PROCESSED: 2026-...
+
+If game is mixed:
+
+GAME: MIXED
+
+==================================================
+9. RESULT MESSAGE
+==================================================
+
+Display:
+
+╭━━━━━━━━━━━━━━━━━━━━╮
+     ✨ SCAN COMPLETE
+╰━━━━━━━━━━━━━━━━━━━━╯
+
+🎮 Game: CODM
+
+📦 Total: 100
+🟢 Valid: 73
+🔴 Invalid: 27
+🧹 Duplicates: 5
+
+⚡ Processing: FAST
+
+Then send:
+
+📄 valid.txt
+📄 invalid.txt
+📦 results.zip
+
+==================================================
+10. FREE SYSTEM
+==================================================
+
+Free users:
+
+FREE_LIMIT=5
+
+Free maximum file size:
+
+FREE_MAX_MB=10
+
+Store usage per UTC day.
+
+Example:
+
+🆓 FREE PLAN
+
+Checks today:
+3 / 5
+
+Remaining:
+2
+
+When limit is reached:
+
+⛔ FREE LIMIT REACHED
+
+Upgrade to Premium for higher limits.
+
+Button:
+
+⭐ GET PREMIUM
+
+==================================================
+11. PREMIUM SYSTEM
+==================================================
+
+Premium users get:
+
+⭐ PREMIUM
+
+Features:
+
+⚡ Priority processing
+📦 Larger TXT files
+🧹 Advanced cleanup
+📊 Detailed statistics
+📋 Extended history
+📦 ZIP exports
+♾️ Unlimited checks
+
+Configuration:
+
+VIP_MAX_MB=50
+VIP_LIMIT=0
+
+VIP_LIMIT=0 means unlimited.
+
+Admin automatically has unlimited access.
+
+==================================================
+12. REFERRAL SYSTEM
+==================================================
+
+Referral URL:
+
+https://t.me/CatAcccountGeneratorBot?start=ref_7842341917
+
+Create a referral button:
+
+🎁 GET PREMIUM
+
+Track referral events if technically available.
+
+IMPORTANT:
+
+Do not falsely claim that clicking an external bot's referral
+link automatically proves that the user completed a purchase or
+action.
+
+If the referral provider exposes an official API/webhook,
+implement it.
+
+Otherwise only record that the referral button was opened/used
+where Telegram actually provides the information.
+
+Do not automatically grant Premium merely because an external
+link was clicked unless that behavior is explicitly configured.
+
+==================================================
+13. USER DATABASE
+==================================================
+
+Use PostgreSQL for production.
+
+Use SQLite only for local development.
+
+Tables:
+
+users
+
+id
+telegram_id
+username
+first_name
+premium
+banned
+checks_today
+last_check_day
+referral_used
+created_at
+updated_at
+
+checks
+
+id
+telegram_id
+filename
+game
+total
+valid
+invalid
+duplicates
+processing_time
+created_at
+
+referrals
+
+id
+referrer_id
+referred_id
+status
+created_at
+
+settings
+
+key
+value
+
+==================================================
+14. ADMIN PANEL
+==================================================
+
+Admin:
+
+7842341917
+
+/admin
+
+Display:
+
+👑 ADMIN PANEL
+
+👥 Users
+⭐ Premium
+🚫 Banned
+📊 Total Checks
+🟢 Valid Parsed
+🔴 Invalid Parsed
+
+Buttons:
+
+👥 USERS
+⭐ PREMIUM
+📊 STATISTICS
+📋 LOGS
+📢 BROADCAST
+🚫 BANS
+🛠️ MAINTENANCE
+⚙️ SETTINGS
+
+==================================================
+15. ADMIN COMMANDS
+==================================================
+
+/admin
+
+/users
+
+/userinfo USER_ID
+
+/premium_add USER_ID
+
+/premium_remove USER_ID
+
+/ban USER_ID
+
+/unban USER_ID
+
+/broadcast MESSAGE
+
+/stats
+
+/logs
+
+/maintenance on
+
+/maintenance off
+
+==================================================
+16. USER MANAGEMENT
+==================================================
+
+Admin can:
+
+view users
+search users
+view user statistics
+grant Premium
+remove Premium
+ban users
+unban users
+
+Never expose private credentials in admin logs.
+
+==================================================
+17. LOGGING
+==================================================
+
+Log:
+
+Telegram user ID
+username
+filename
+detected game
+total records
+valid count
+invalid count
+duplicate count
+processing time
+timestamp
+
+DO NOT log:
+
+passwords
+cookies
+session tokens
+authentication tokens
+private credentials
+
+Provide:
+
+/logs
+
+for admin.
+
+==================================================
+18. SECURITY
+==================================================
+
+Use environment variables.
+
+.env:
+
+BOT_TOKEN=
+ADMIN_ID=7842341917
+DATABASE_URL=
+FREE_LIMIT=5
+FREE_MAX_MB=10
+VIP_MAX_MB=50
+VIP_LIMIT=0
+REFERRAL_URL=
+
+Never commit:
+
+.env
+
+Never hardcode:
+
+BOT_TOKEN
+
+Use:
+
+python-dotenv
+
+for local development.
+
+Use Render environment variables in production.
+
+Validate uploaded files.
+
+Limit file sizes.
+
+Prevent path traversal.
+
+Use generated temporary filenames.
+
+Delete temporary files after processing.
+
+==================================================
+19. PRIVACY
+==================================================
+
+Process files temporarily.
+
+Do not permanently store uploaded account files.
+
+Delete temporary files after processing.
+
+Only store aggregate statistics and safe metadata.
+
+Do not include account credentials in logs.
+
+==================================================
+20. PERFORMANCE
+==================================================
+
+Use async Python.
+
+Use:
+
+python-telegram-bot
+
+Do not use blocking operations inside async handlers.
+
+For large files:
+
+- stream/download safely
+- process efficiently
+- avoid unnecessary copies
+- use temporary files
+- clean up afterward
+
+Premium users should receive priority queue handling.
+
+Use an asyncio queue:
+
+FREE_QUEUE
+PREMIUM_QUEUE
+
+Premium jobs are processed before free jobs.
+
+==================================================
+21. PREMIUM LOADING
+==================================================
+
+Free:
+
+⏳ Processing...
+
+Premium:
+
+⚡ PREMIUM FAST MODE
+
+Show a progress indicator such as:
+
+[████░░░░░░] 40%
+
+Then:
+
+[██████████] 100%
+
+Do not edit messages too frequently because Telegram has
+rate limits.
+
+==================================================
+22. EXTRA TOOLS
+==================================================
+
+Create:
+
+🧰 TOOLS
+
+Features:
+
+🧹 Remove Duplicates
+📊 Count Records
+🔎 Detect Game
+🟢 Extract Valid
+🔴 Extract Invalid
+📦 Create ZIP
+📝 Generate Summary
+
+Every tool must work only on the uploaded file.
+
+==================================================
+23. HISTORY
+==================================================
+
+📋 HISTORY
+
+Show the user's recent checks:
+
+#15
+CODM
+100 records
+73 valid
+27 invalid
+
+#14
+MLBB
+50 records
+41 valid
+9 invalid
+
+Do not store the actual account records.
+
+==================================================
+24. MAINTENANCE MODE
+==================================================
+
+Admin:
+
+/maintenance on
+
+Normal users see:
+
+🛠️ BOT UNDER MAINTENANCE
+
+Please try again later.
+
+Admin remains able to use the bot.
+
+==================================================
+25. BROADCAST
+==================================================
+
+Admin:
+
+/broadcast Hello everyone!
+
+Send to non-banned users.
+
+Handle:
+
+blocked users
+deactivated accounts
+Telegram API errors
+
+Show:
+
+📢 Broadcast complete
+
+Sent: 120
+Failed: 3
+
+==================================================
+26. ERROR HANDLING
+==================================================
+
+Never crash the entire bot because one file is malformed.
+
+Show friendly errors:
+
+❌ Invalid TXT file
+❌ File too large
+❌ Could not parse records
+❌ Unsupported format
+❌ Temporary processing error
+
+Log technical errors server-side without sensitive data.
+
+==================================================
+27. PROJECT STRUCTURE
+==================================================
+
+Use:
+
+app/
+├── main.py
+├── config.py
+├── database.py
+├── models.py
+├── parser.py
+├── detector.py
+├── premium.py
+├── referrals.py
+├── admin.py
+├── queue.py
+├── exporters.py
+├── security.py
+├── utils.py
+└── keyboards.py
+
+tests/
+├── test_parser.py
+├── test_detector.py
+└── test_exporter.py
+
+data/
+
+.env.example
+.gitignore
+requirements.txt
+Dockerfile
+render.yaml
+README.md
+
+==================================================
+28. DEPENDENCIES
+==================================================
+
+Use modern compatible versions of:
+
+python-telegram-bot
+python-dotenv
+asyncpg
+SQLAlchemy
+alembic
+
+Use PostgreSQL in production.
+
+==================================================
+29. RENDER DEPLOYMENT
+==================================================
+
+Create a Render Background Worker.
+
+Dockerfile must:
+
+FROM python:3.12-slim
+
+Install requirements.
+
+Start:
+
+python -m app.main
+
+render.yaml should configure a worker.
+
+Environment variables:
+
+BOT_TOKEN
+ADMIN_ID
+DATABASE_URL
+FREE_LIMIT
+FREE_MAX_MB
+VIP_MAX_MB
+VIP_LIMIT
+REFERRAL_URL
+
+Never place BOT_TOKEN in GitHub.
+
+==================================================
+30. HEALTH / RECOVERY
+==================================================
+
+Implement graceful exception handling.
+
+Automatically reconnect polling when possible.
+
+Log startup:
+
+BOT STARTED
+ADMIN ID: configured
+DATABASE: connected
+MODE: production
+
+Do NOT claim that a Telegram bot token can be made
+"unrevokable" or that GitHub can prevent Telegram from revoking it.
+
+==================================================
+31. ADMIN START MESSAGE
+==================================================
+
+When admin uses /start:
+
+👑 ADMIN MODE
+
+✨ FILE ANALYZER
+
+Unlimited processing
+Premium tools unlocked
+Admin controls available
+
+==================================================
+32. DESIGN
+==================================================
+
+Make the bot feel premium.
+
+Use:
+
+✨
+⚡
+🤖
+📊
+📦
+🟢
+🔴
+⭐
+👑
+🛠️
+
+Use clean HTML formatting.
+
+Avoid huge walls of text.
+
+Use inline keyboards wherever possible.
+
+==================================================
+33. TESTING
+==================================================
+
+Before delivery, test:
+
+/start
+/admin
+/premium_add
+/premium_remove
+/ban
+/unban
+/maintenance
+/broadcast
+TXT upload
+CODM detection
+MLBB detection
+UNKNOWN detection
+VALID parsing
+INVALID parsing
+duplicate removal
+empty file
+large file
+invalid extension
+malformed TXT
+Premium limit
+Free limit
+ZIP creation
+database connection
+Render startup
+
+==================================================
+34. FINAL REQUIREMENT
+==================================================
+
+Do NOT return pseudocode.
+
+Do NOT leave TODO placeholders.
+
+Do NOT use fake APIs.
+
+Do NOT hardcode secrets.
+
+Provide complete runnable source code.
+
+Provide:
+
+1. Complete source
+2. requirements.txt
+3. Dockerfile
+4. render.yaml
+5. .env.example
+6. PostgreSQL schema/migrations
+7. README
+8. Tests
+9. Deployment instructions
+10. Security instructions
+
+The finished project must run with:
+
+python -m app.main
+
+and must be deployable as a Render Background Worker.
+
+Again: VALID/INVALID classification must come from the supplied TXT
+data itself. Never test or authenticate against CODM, MLBB, Garena,
+Moonton, Facebook, Google, or other account providers.
