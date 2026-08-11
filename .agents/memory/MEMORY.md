@@ -1,0 +1,1 @@
+- [Telegram token logging](telegram-token-logging.md) — Bot API HTTP URLs contain secrets; keep HTTP client request logs below INFO.
